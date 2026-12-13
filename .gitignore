@@ -27,3 +27,7 @@ allure-report/
 
 ### Mac OS ###
 .DS_Store
+
+### Test downloads and Allure tool ###
+downloads/
+.allure/
