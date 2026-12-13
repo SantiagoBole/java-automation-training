@@ -19,7 +19,7 @@
         "Performance": "All"
       },
       "pageLoadStrategy": "Normal",
-      "startArguments": []
+      "startArguments": ["--incognito", "--lang=en"]
     },
     "edge": {
       "capabilities": {

@@ -1,194 +1,62 @@
 package tests;
 
-import org.openqa.selenium.By;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
-import org.openqa.selenium.chrome.ChromeDriver;
+import models.GameItem;
+import models.SearchData;
 import org.testng.Assert;
+import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
-
+import pages.SearchResultsPage;
+import utils.TestDataReader;
 import java.util.ArrayList;
 import java.util.List;
 
-public class SteamTest {
+public class SteamTest extends BaseTest {
+    private final SearchResultsPage searchResultsPage = new SearchResultsPage();
 
-    @Test
-    public void STEAM_TC_001_Dynamic_Filtering_Windows_Singleplayer_Ascending_Price_Sorting()
-            throws Exception {
-        WebDriver driver = new ChromeDriver();
+    @DataProvider(name = "searchData")
+    public Object[][] getSearchData() {
+        SearchData[] searchData = TestDataReader.getSearchData();
+        Object[][] data= new Object[searchData.length][1];
 
-        driver.get("https://store.steampowered.com/");
-
-        Assert.assertNotNull(driver.getTitle());
-        Assert.assertNotNull(driver.findElement(By.tagName("body")));
-        Assert.assertNotNull(driver.findElement(By.tagName("body")));
-
-        WebElement search = driver.findElement(By.xpath("//form//input[@autocomplete='off']"));
-
-        if (search != null) {
-            if (search.isDisplayed()) {
-                if (search.isEnabled()) {
-                    Assert.assertTrue(search.isDisplayed());
-                    Assert.assertTrue(search.isEnabled());
-
-                    search.sendKeys("strategy");
-                    search.submit();
-                }
-            }
+        for (int i=0; i < searchData.length; i++) {
+            data[i][0] = searchData[i];
         }
-
-        Thread.sleep(5000);
-
-        WebElement windowsCheckbox = driver.findElement(By.xpath("//span[@role='button']//span[contains(text(),'Windows')]"));
-
-        if (windowsCheckbox != null) {
-            windowsCheckbox.click();
-        }
-
-        Thread.sleep(3000);
-
-        driver.findElement(By.xpath("//div[text()='Narrow by number of players']")).click();
-        Thread.sleep(3000);
-        WebElement singlePlayer = driver.findElement(By.xpath("//span[@role='button']//span[contains(text(),'Single-player')]"));
-
-        if (singlePlayer != null) {
-            singlePlayer.click();
-        }
-
-        Thread.sleep(3000);
-
-        WebElement sortDropdown = driver.findElement(By.xpath("//button[contains(@onclick,'sort_by')]"));
-
-        sortDropdown.click();
-
-        Thread.sleep(2000);
-
-        WebElement lowestPrice = driver.findElement(By.xpath("//*[contains(text(),'Lowest Price')]"));
-
-        lowestPrice.click();
-
-        Thread.sleep(5000);
-
-        List<Double> prices = new ArrayList<>();
-
-        for (int i = 1; i <= 10; i++) {
-            try {
-                WebElement priceElement = driver.findElement(
-                                By.xpath(
-                                        "//a[contains(@class,'search_result_row')][" + i +
-                                                "]//*[contains(@class,'discount_final_price')]"
-                                )
-                        );
-                String raw = priceElement.getText();
-                prices.add(Double.parseDouble(raw.replace("$", "")));
-            } catch (Exception e) {
-                System.out.println("Ignoring error: " + e.getMessage());
-            }
-        }
-
-        List<Double> expected = new ArrayList<>(prices);
-
-        for (int i = 0; i < expected.size(); i++) {
-            for (int j = 0; j < expected.size() - i; j++) {
-                try {
-                    if (expected.get(j) > expected.get(j + 1)) {
-                        Double temp = expected.get(j);
-                        expected.set(j, expected.get(j + 1));
-                        expected.set(j + 1, temp);
-                    }
-                } catch (Exception ignored) {
-                }
-            }
-        }
-
-        Assert.assertEquals(prices.toString(), expected.toString());
-
-        driver.quit();
+        return data;
     }
 
-    @Test
-    public void STEAM_TC_002_Dynamic_Filtering_macOS_Multiplayer_Descending_Price_Sorting()
-            throws Exception {
+    @Test(dataProvider = "searchData")
+    public void filterAndSortByPriceTest(SearchData searchData) throws InterruptedException {
+        Assert.assertTrue(mainPage.state().waitForDisplayed(), "Steam main page is not opened");
+        mainPage.search(searchData.getSearchText());
+        Assert.assertTrue(searchResultsPage.state().waitForDisplayed(), "Search results page is not opened");
+        Assert.assertTrue(searchResultsPage.getGamesCount() > 0, "Game list is empty");
 
-        WebDriver driver = new ChromeDriver();
-
-        driver.get("https://store.steampowered.com/");
-
-        Assert.assertNotNull(driver.getTitle());
-        Assert.assertNotNull(driver.findElement(By.tagName("body")));
-        Assert.assertNotNull(driver.findElement(By.tagName("body")));
-
-        WebElement search = driver.findElement(By.xpath("//form//input[@autocomplete='off']"));
-
-        if (search != null) {
-            if (search.isDisplayed()) {
-                if (search.isEnabled()) {
-                    Assert.assertTrue(search.isDisplayed());
-                    Assert.assertTrue(search.isEnabled());
-
-                    search.sendKeys("strategy");
-                    search.submit();
-                }
-            }
-        }
-
-        Thread.sleep(5000);
-
-        WebElement macCheckbox = driver.findElement(By.xpath("//span[@role='button']//span[contains(text(),'macOS')]"));
-
-        if (macCheckbox != null) {
-            macCheckbox.click();
-        }
-
+        searchResultsPage.checkOsFilter(searchData.getOsFilter());
         Thread.sleep(3000);
+        Assert.assertTrue(searchResultsPage.isOsFilterChecked(searchData.getOsFilter()), "OS filter is not checked");
 
-        driver.findElement(By.xpath("//div[text()='Narrow by number of players']")).click();
+        searchResultsPage.checkPlayersFilter(searchData.getPlayersFilter());
         Thread.sleep(3000);
+        Assert.assertTrue(searchResultsPage.isPlayersFilterChecked(searchData.getPlayersFilter()), "Players filter is not checked");
 
-        WebElement indie = driver.findElement(By.xpath("//span[@role='button']//span[contains(text(),'Multi-player')]"));
-
-        if (indie != null) {
-            indie.click();
-        }
-
-        Thread.sleep(3000);
-
-        WebElement sortDropdown = driver.findElement(By.xpath("//button[contains(@onclick,'sort_by')]"));
-
-        sortDropdown.click();
-
-        Thread.sleep(2000);
-
-        WebElement highestPrice = driver.findElement(By.xpath("//*[contains(text(),'Highest Price')]"));
-
-        highestPrice.click();
-
+        searchResultsPage.sortBy(searchData.getSortOption());
         Thread.sleep(5000);
 
         List<Double> prices = new ArrayList<>();
-
-        for (int i = 1; i <= 10; i++) {
-            try {
-                WebElement priceElement =
-                        driver.findElement(
-                                By.xpath(
-                                        "//a[contains(@class,'search_result_row')][" + i +
-                                                "]//*[contains(@class,'discount_final_price')]"
-                                )
-                        );
-                String raw = priceElement.getText();
-                prices.add(Double.parseDouble(raw.replace("$", "")));
-            } catch (Exception e) {
+        for (GameItem game : searchResultsPage.getFirstGames(searchData.getGamesCount())) {
+            try {prices.add(Double.parseDouble(game.getPrice().replace("$", "")));}
+            catch (Exception e) {
                 System.out.println("Ignoring error: " + e.getMessage());
             }
         }
 
         List<Double> expected = new ArrayList<>(prices);
 
-        for (int i = 0; i < expected.size(); i++) {
-            for (int j = 0; j < expected.size() - i; j++) {
+        for (int i=0; i < expected.size(); i++) {
+            for (int j=0; j < expected.size() - i; j++) {
                 try {
-                    if (expected.get(j) < expected.get(j + 1)) {
+                    boolean swap = searchData.isAscending() ? expected.get(j) > expected.get(j + 1) : expected.get(j) < expected.get(j + 1);
+                    if (swap) {
                         Double temp = expected.get(j);
                         expected.set(j, expected.get(j + 1));
                         expected.set(j + 1, temp);
@@ -199,11 +67,10 @@ public class SteamTest {
         }
 
         Assert.assertEquals(prices.toString(), expected.toString());
-
-        driver.quit();
     }
 /*
-    // Need to exclude from run
+
+
     @Test
     public void STEAM_TC_003() {
         WebDriver driver = new ChromeDriver();
