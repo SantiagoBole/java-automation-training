@@ -1,5 +1,6 @@
 package pages;
 
+import aquality.selenium.browser.AqualityServices;
 import aquality.selenium.core.elements.ElementsCount;
 import aquality.selenium.elements.ElementType;
 import aquality.selenium.elements.interfaces.IButton;
@@ -20,6 +21,7 @@ public class SearchResultsPage extends Form {
     private final By gameTitle = By.xpath(".//span[@class='title']");
     private final By gamePrice = By.xpath(".//div[contains(@class,'discount_final_price')]");
     private final IButton sortButton = getElementFactory().getButton(By.id("sort_by_trigger"), "Sort by");
+    private final ILabel resultsContainer = getElementFactory().getLabel(By.id("search_result_container"), "Results container");
 
     public SearchResultsPage() {
         super(By.id("search_resultsRows"), "Search Results");
@@ -49,14 +51,14 @@ public class SearchResultsPage extends Form {
         sortButton.getJsActions().scrollToTheCenter();
         sortButton.click();
         getElementFactory().getButton(By.id(option), option).click();
+        waitForResults(option);
     }
 
-    public List<GameItem> getFirstGames(int count) {
+    public List<GameItem> getGames() {
         List<GameItem> games = new ArrayList<>();
-        List<ILabel> rows = getGameRows();
-        for (int i= 0; i < count && i < rows.size(); i++) {
-            String title = rows.get(i).findChildElement(gameTitle, "Game title", ElementType.LABEL).getText();
-            List<ILabel> priceLabels = rows.get(i).findChildElements(gamePrice, ILabel.class, ElementsCount.ANY);
+        for (ILabel row : getGameRows()) {
+            String title = row.findChildElement(gameTitle, "Game title", ElementType.LABEL).getText();
+            List<ILabel> priceLabels = row.findChildElements(gamePrice, ILabel.class, ElementsCount.ANY);
             String price = priceLabels.isEmpty() ? "" : priceLabels.get(0).getText();
             games.add(new GameItem(title, price));
         }
@@ -73,6 +75,12 @@ public class SearchResultsPage extends Form {
         }
         filter.getJsActions().scrollToTheCenter();
         filter.click();
+        waitForResults(filter.getAttribute("data-value"));
+    }
+
+    private void waitForResults(String urlValue) {
+        AqualityServices.getConditionalWait().waitFor(() -> AqualityServices.getBrowser().getCurrentUrl().contains(urlValue)
+                && !String.valueOf(resultsContainer.getAttribute("style")).contains("opacity"));
     }
 
     private boolean isFilterChecked(String group, String name) {

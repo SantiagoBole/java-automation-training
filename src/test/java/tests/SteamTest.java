@@ -6,8 +6,8 @@ import org.testng.Assert;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 import pages.SearchResultsPage;
+import utils.StringUtils;
 import utils.TestDataReader;
-import java.util.ArrayList;
 import java.util.List;
 
 public class SteamTest extends BaseTest {
@@ -25,61 +25,43 @@ public class SteamTest extends BaseTest {
     }
 
     @Test(dataProvider = "searchData")
-    public void filterAndSortByPriceTest(SearchData searchData) throws InterruptedException {
+    public void filterAndSortByPriceTest(SearchData searchData) {
         Assert.assertTrue(mainPage.state().waitForDisplayed(), "Steam main page is not opened");
         mainPage.search(searchData.getSearchText());
         Assert.assertTrue(searchResultsPage.state().waitForDisplayed(), "Search results page is not opened");
         Assert.assertTrue(searchResultsPage.getGamesCount() > 0, "Game list is empty");
 
         searchResultsPage.checkOsFilter(searchData.getOsFilter());
-        Thread.sleep(3000);
         Assert.assertTrue(searchResultsPage.isOsFilterChecked(searchData.getOsFilter()), "OS filter is not checked");
 
         searchResultsPage.checkPlayersFilter(searchData.getPlayersFilter());
-        Thread.sleep(3000);
         Assert.assertTrue(searchResultsPage.isPlayersFilterChecked(searchData.getPlayersFilter()), "Players filter is not checked");
 
         searchResultsPage.sortBy(searchData.getSortOption());
-        Thread.sleep(5000);
 
-        List<Double> prices = new ArrayList<>();
-        for (GameItem game : searchResultsPage.getFirstGames(searchData.getGamesCount())) {
-            try {prices.add(Double.parseDouble(game.getPrice().replace("$", "")));}
-            catch (Exception e) {
-                System.out.println("Ignoring error: " + e.getMessage());
+        // Some DLCs have no price at all (Steam doesn't sell them alone), they are not free, so we skip them
+        List<GameItem> games = searchResultsPage.getGames().stream()
+                .filter(game -> !game.getPrice().isEmpty())
+                .limit(searchData.getGamesCount())
+                .toList();
+        Assert.assertEquals(games.size(), searchData.getGamesCount(), "There are not enough games with price");
+
+        List<Double> prices = games.stream()
+                .map(game -> StringUtils.getPriceFromString(game.getPrice()))
+                .toList();
+
+        for (int i= 1; i < prices.size(); i++) {
+            String message = String.format("%s: '%s' is not sorted after '%s'", searchData.getTestCase(), games.get(i).getTitle(), games.get(i - 1).getTitle());
+            if (searchData.isAscending()) {
+                Assert.assertTrue(prices.get(i - 1) <= prices.get(i), message);
+            } else {
+                Assert.assertTrue(prices.get(i - 1) >= prices.get(i), message);
             }
         }
-
-        List<Double> expected = new ArrayList<>(prices);
-
-        for (int i=0; i < expected.size(); i++) {
-            for (int j=0; j < expected.size() - i; j++) {
-                try {
-                    boolean swap = searchData.isAscending() ? expected.get(j) > expected.get(j + 1) : expected.get(j) < expected.get(j + 1);
-                    if (swap) {
-                        Double temp = expected.get(j);
-                        expected.set(j, expected.get(j + 1));
-                        expected.set(j + 1, temp);
-                    }
-                } catch (Exception ignored) {
-                }
-            }
-        }
-
-        Assert.assertEquals(prices.toString(), expected.toString());
     }
-/*
 
-
-    @Test
+    @Test(enabled = false, description = "STEAM-404: Maintenance")
     public void STEAM_TC_003() {
-        WebDriver driver = new ChromeDriver();
-
-        driver.get("https://store.steampowered.com/");
-
-        Assert.assertNotNull(driver.getTitle());
-        Assert.assertNotNull(driver.findElement(By.tagName("body")));
-        Assert.assertNotNull(driver.findElement(By.tagName("body")));
+        Assert.assertTrue(mainPage.state().waitForDisplayed(), "Steam main page is not opened");
     }
- */
 }
