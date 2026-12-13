@@ -2,6 +2,7 @@ package pages;
 
 import aquality.selenium.elements.interfaces.ILabel;
 import aquality.selenium.forms.Form;
+import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 
 public class MainPage extends Form {
@@ -15,6 +16,7 @@ public class MainPage extends Form {
         super(By.cssSelector("div.timer--white"), "Main page");
     }
 
+    @Step("Get timer value")
     public String getTimerValue() {
         return timerLabel.getText();
     }
@@ -23,6 +25,7 @@ public class MainPage extends Form {
         if (signUpForm == null) {
             signUpForm = new SignUpForm();
         }
+
         return signUpForm;
     }
 

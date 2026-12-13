@@ -6,6 +6,7 @@ import aquality.selenium.elements.interfaces.ILabel;
 import aquality.selenium.elements.interfaces.ITextBox;
 import aquality.selenium.forms.Form;
 import constants.Domains;
+import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 
 public class SignUpForm extends Form {
@@ -23,31 +24,38 @@ public class SignUpForm extends Form {
         super(PASSWORD_FIELD_LOC, "Sign Up form");
     }
 
+    @Step("Type password")
     public void typePassword(String password) {
         passwordField.clearAndType(password);
     }
 
+    @Step("Type email name {email}")
     public void typeEmail(String email) {
         emailField.clearAndType(email);
     }
 
+    @Step("Type email domain {domain}")
     public void typeDomain(String domain) {
         domainField.clearAndType(domain);
     }
 
+    @Step("Select {domain} in the extension dropdown")
     public void selectDomain(Domains domain) {
         domainDropdown.click();
         getDomainDropdownItem(domain).click();
     }
 
+    @Step("Accept terms and conditions")
     public void acceptTermsConditions() {
         acceptTermsConditionsCheckbox.click();
     }
 
+    @Step("Click Next")
     public void clickNextBtn() {
         nextBtn.click();
     }
 
+    @Step("Get page indicator of card 1")
     public String getPageIndicatorText() {
         return pageIndicatorLabel.getText();
     }
