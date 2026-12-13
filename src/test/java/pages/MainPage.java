@@ -17,11 +17,6 @@ public class MainPage extends Form {
         super(By.cssSelector("div.timer--white"), "Main page");
     }
 
-    @Step("Get timer value")
-    public String getTimerValue() {
-        return timerLabel.getText();
-    }
-
     @Step("Wait for timer to show {value}")
     public boolean waitForTimerValue(String value) {
         return AqualityServices.getConditionalWait().waitFor(() -> timerLabel.getText().equals(value));
