@@ -19,8 +19,8 @@ public class UpdatePetTest extends BaseTest {
     @Test(description = "Test Case 3 - Update a Pet")
     public void updatePet() {
         Response createResponse = createPet(pet);
-        Assert.assertEquals(createResponse.getStatusCode(), HttpURLConnection.HTTP_OK, "Status code of create is not 200");
         createdPetIds.add(createResponse.jsonPath().getLong(JsonPaths.ID));
+        Assert.assertEquals(createResponse.getStatusCode(), HttpURLConnection.HTTP_OK, "Status code of create is not 200");
         Pet createdPet = createResponse.as(Pet.class);
 
         String newCategoryName = RandomUtils.getRandomAlphabeticString();

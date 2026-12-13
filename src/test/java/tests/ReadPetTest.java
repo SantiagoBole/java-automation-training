@@ -14,8 +14,8 @@ public class ReadPetTest extends BaseTest {
     @Test(description = "Test Case 2 - Get a Pet by ID")
     public void getPetById() {
         Response createResponse = createPet(pet);
-        Assert.assertEquals(createResponse.getStatusCode(), HttpURLConnection.HTTP_OK, "Status code of create is not 200");
         createdPetIds.add(createResponse.jsonPath().getLong(JsonPaths.ID));
+        Assert.assertEquals(createResponse.getStatusCode(), HttpURLConnection.HTTP_OK, "Status code of create is not 200");
         Pet createdPet = createResponse.as(Pet.class);
 
         Response getResponse = getPet(createdPet.getId());

@@ -16,11 +16,11 @@ public class CreatePetTest extends BaseTest {
     @Test(description = "Test Case 1 - Create a Pet")
     public void createPet() {
         Response response = createPet(pet);
+        createdPetIds.add(response.jsonPath().getLong(JsonPaths.ID));
         Assert.assertEquals(response.getStatusCode(), HttpURLConnection.HTTP_OK, "Status code is not 200");
         Assert.assertTrue(response.getContentType().contains(ContentType.JSON.toString()), "Content type is not JSON");
         Assert.assertTrue(response.getHeader(ALLOW_METHODS_HEADER).contains(DELETE_METHOD), "Allow methods header doesn't contain DELETE");
 
-        createdPetIds.add(response.jsonPath().getLong(JsonPaths.ID));
         Pet createdPet = response.as(Pet.class);
 
         Assert.assertEquals(createdPet.getName(), pet.getName(), "Created pet name is not correct");
