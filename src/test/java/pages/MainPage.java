@@ -1,5 +1,6 @@
 package pages;
 
+import aquality.selenium.browser.AqualityServices;
 import aquality.selenium.elements.interfaces.ILabel;
 import aquality.selenium.forms.Form;
 import io.qameta.allure.Step;
@@ -21,11 +22,15 @@ public class MainPage extends Form {
         return timerLabel.getText();
     }
 
+    @Step("Wait for timer to show {value}")
+    public boolean waitForTimerValue(String value) {
+        return AqualityServices.getConditionalWait().waitFor(() -> timerLabel.getText().equals(value));
+    }
+
     public SignUpForm getSignUpForm() {
         if (signUpForm == null) {
             signUpForm = new SignUpForm();
         }
-
         return signUpForm;
     }
 
