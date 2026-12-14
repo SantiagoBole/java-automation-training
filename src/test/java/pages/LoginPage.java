@@ -16,8 +16,8 @@ public class LoginPage extends Form {
     }
 
     public void login(String username, String password) {
-        usernameTextBox.clearAndType(username);
-        passwordTextBox.clearAndType(password);
+        usernameTextBox.clearAndTypeSecret(username);
+        passwordTextBox.clearAndTypeSecret(password);
         loginButton.click();
     }
 }
