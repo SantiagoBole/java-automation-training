@@ -10,7 +10,7 @@ public class TopFrameForm extends Form {
     private static final By RIGHT_FRAME = By.name("frame-right");
 
     public TopFrameForm() {
-        super(By.tagName("body"), "Left Frame");
+        super(By.tagName("body"), "Top Frame");
     }
 
     public LeftFrameForm switchToLeftFrame() {
