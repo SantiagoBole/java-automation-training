@@ -1,8 +1,10 @@
 package models;
 
 import lombok.Getter;
+import lombok.Setter;
 
 @Getter
+@Setter
 public class EnvData {
     private String protocol;
     private String domain;
@@ -10,5 +12,9 @@ public class EnvData {
 
     public String getHost() {
         return protocol + "://" + domain;
+    }
+
+    public String getHostName() {
+        return domain.split(":")[0];
     }
 }

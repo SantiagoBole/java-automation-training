@@ -15,7 +15,7 @@ public class BasicAuthTest extends BaseTest {
     @BeforeMethod
     public void auth() {
         getBrowser().network().addBasicAuthentication(
-                EnvDataReader.getEnvData().getDomain()
+                EnvDataReader.getEnvData().getHostName()
                 ,TestDataReader.getBasicAuthData().getUsername()
                 ,TestDataReader.getBasicAuthData().getPassword()
         );
