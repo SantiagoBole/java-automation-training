@@ -1,0 +1,18 @@
+[{
+    "testCase": "STEAM-TC-001",
+    "searchText": "Action",
+    "osFilter": "Windows",
+    "playersFilter": "Co-op",
+    "sortOption": "Price_ASC",
+    "ascending": true,
+    "gamesCount": 10
+  },
+  {
+    "testCase": "STEAM-TC-002",
+    "searchText": "strategy",
+    "osFilter": "macOS",
+    "playersFilter": "Multi-player",
+    "sortOption": "Price_DESC",
+    "ascending": false,
+    "gamesCount": 10
+  }]

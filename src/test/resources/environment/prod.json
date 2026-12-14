@@ -1,0 +1,5 @@
+{
+  "protocol": "https",
+  "domain": "store.steampowered.com",
+  "wait": 10
+}
