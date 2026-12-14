@@ -4,6 +4,11 @@ import aquality.selenium.browser.AqualityServices;
 
 public class WindowHelper {
 
+    public static boolean isNewWindowOpened() {
+        return AqualityServices.getConditionalWait().waitFor(
+                () -> AqualityServices.getBrowser().getDriver().getWindowHandles().size() > 1);
+    }
+
     public static void switchToNewWindow() {
         String currentWindow = AqualityServices.getBrowser().getDriver().getWindowHandle();
 

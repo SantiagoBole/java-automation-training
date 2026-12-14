@@ -19,6 +19,7 @@ public class MultipleWindowsTest extends BaseTest {
     public void shouldOpenNewWindow() {
         mainPage.clickNavigationLink(MainPageNavigation.MULTIPLE_WINDOWS);
         multipleWindowsPage.clickHere();
+        Assert.assertTrue(WindowHelper.isNewWindowOpened(), "New tab is not opened");
         WindowHelper.switchToNewWindow();
         Assert.assertEquals(newWindowPage.getTextDisplayed(), NEW_WINDOW_TEXT, "New window title is not correct");
 
