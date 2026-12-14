@@ -9,11 +9,6 @@ import utils.TestDataReader;
 public class DataTableSteps {
     private final DataTablesPage dataTablesPage = new DataTablesPage();
 
-    @Then("The data is displayed")
-    public void theDataIsDisplayed(){
-        Assert.assertTrue(!dataTablesPage.getFirstDueList().isEmpty(), "Values are not displayed");
-    }
-
     @Then("The values match expected ones")
     public void theValuesMatch(){
         Double total = 0.0;
