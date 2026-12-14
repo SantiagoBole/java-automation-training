@@ -2,7 +2,7 @@
 
 **Student Name:** Santiago Bole
 **Stack:** Java
-**Repository:** [link]
+**Repository:** https://github.com/SantiagoBole/java-automation-training/tree/task/unit_4_practice
 
 ## Part 1. Suite execution triage
 | Test | Observed over N runs (e.g. 10/10 passed, 6/10 passed) | Status in the Allure report | Root cause category | Evidence (run, step, screenshot) | Action taken or proposed |
@@ -30,7 +30,7 @@ Action: no code change in this task. The fix is to correct the locator text to '
 TC4: Session timer
 Results: failed in all 10 runs, "expected [00:00:00] but found [00:00:01]". In a run I did before adding Allure it passed, so the result depends on timing and this is the unstable one.
 The test waits a fixed 455 ms after the page is displayed and then reads the timer. I printed the timer and it starts in 00:00:00 but changes to 00:00:01 between 250 and 600 ms later, so the pause ends right around the moment it changes and on my machine it was almost always after.
-Action: fixed in code, I removed the fixed pause and added a conditional wait (Aquality ConditionalWait) for the timer to show 00:00:00. After the fix I ran the suite 8 more times and TC4 passed 7/8. The one that failed was a slow page load, the page took around 4 seconds and the first time the timer was read it was already 00:00:03, so there was no 00:00:00 to wait for (the site hiccups the task talks about, not the old race). TC1 and TC3 still fail the same as before, they were not changed. Screenshot: evidence/after_fix_report.png
+Action: fixed in code, I removed the fixed pause and added a conditional wait (Aquality ConditionalWait) for the timer to show 00:00:00. After the fix I ran the suite 8 more times and TC4 passed 7/8, and later in Jenkins (Unit 6) it passed 2 of 4 builds, so 9/12 in total. The ones that failed were all slow page loads, the page took around 4 seconds and the first time the timer was read it was already 00:00:01 or 00:00:03, so there was no 00:00:00 to wait for. The timer starts counting before the page finishes loading and the test opens the page in the BeforeMethod, so when the load is slow the test can't see the first value. That part is not fixed, to remove it the test would have to measure from the moment the page starts loading, or check that the timer starts near 00:00:00 and goes up instead of an exact value. TC1 and TC3 still fail the same as before, they were not changed. Screenshot: evidence/after_fix_report.png
 
 ## Part 2. Testing pyramid (TC2)
 TC2 passes, but it takes a significant part of the suite's execution time.
